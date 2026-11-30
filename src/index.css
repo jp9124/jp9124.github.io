@@ -1,4 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap');
+
+/* ─────────────────────────────────────────────
+   Design tokens
+───────────────────────────────────────────── */
+:root {
+  --paper: #eef0e8;
+  --paper-deep: #e4e8dc;
+  --card: #f6f7f1;
+  --ink: #17221a;
+  --ink-soft: #4b5c4d;
+  --ink-faint: #7b8a7c;
+  --rule: rgba(23, 34, 26, 0.14);
+  --rule-strong: rgba(23, 34, 26, 0.32);
+  --accent: #13803a;
+  --accent-soft: rgba(19, 128, 58, 0.12);
+  --nav-bg: rgba(238, 240, 232, 0.88);
+  --scanline-opacity: 0.08;
+
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --paper: #0a0e0a;
+  --paper-deep: #0e140e;
+  --card: #101710;
+  --ink: #d2efce;
+  --ink-soft: #8cad89;
+  --ink-faint: #5d7a5b;
+  --rule: rgba(111, 242, 143, 0.14);
+  --rule-strong: rgba(111, 242, 143, 0.32);
+  --accent: #6ff28f;
+  --accent-soft: rgba(111, 242, 143, 0.12);
+  --nav-bg: rgba(10, 14, 10, 0.88);
+  --scanline-opacity: 0.4;
+
+  color-scheme: dark;
+}
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -11,16 +52,46 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  background: #fafaf8;
-  color: #1d1d1f;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  background: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* CRT scanlines over the whole page */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: var(--scanline-opacity);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.35) 0,
+    rgba(0, 0, 0, 0.35) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
 }
 
 a {
   text-decoration: none;
   color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 ul {
@@ -30,4 +101,8 @@ ul {
 img {
   display: block;
   max-width: 100%;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
 }
