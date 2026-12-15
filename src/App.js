@@ -34,6 +34,9 @@ const skillGroups = [
   },
 ];
 
+// Only set when the visitor uses the toggle; otherwise the theme follows the system.
+const THEME_KEY = "theme-choice";
+
 const navLinks = [
   { href: "/#about", label: "About" },
   { href: "/#skills", label: "Skills" },
@@ -324,19 +327,31 @@ function HomePage() {
 
 export default function App() {
   const [location, navigate] = useAppLocation();
-  const [theme, setTheme] = useState(() => {
-    return window.localStorage.getItem("theme") || "light";
-  });
+  // public/index.html sets the initial theme before the first paint.
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme || "light",
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const followSystem = (event) => {
+      if (!window.localStorage.getItem(THEME_KEY)) {
+        setTheme(event.matches ? "dark" : "light");
+      }
+    };
+
+    systemDark?.addEventListener("change", followSystem);
+    return () => systemDark?.removeEventListener("change", followSystem);
+  }, []);
+
   const toggleTheme = () => {
-    setTheme((currentTheme) =>
-      currentTheme === "light" ? "dark" : "light",
-    );
+    const nextTheme = theme === "light" ? "dark" : "light";
+    window.localStorage.setItem(THEME_KEY, nextTheme);
+    setTheme(nextTheme);
   };
 
   return (

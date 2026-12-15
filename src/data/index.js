@@ -41,6 +41,20 @@ export const projects = [
     description: 'Recreation of the famous 1972 video game implemented with Rust.',
     tags: ['Rust', 'Macroquad'],
   },
+  {
+    name: 'Animal Rescue Scheduler',
+    image: '/animalrescue.png',
+    link: 'https://github.com/jp9124/animal-rescue-scheduler',
+    description: 'Desktop app that builds daily volunteer schedules for a wildlife rescue.',
+    tags: ['Java', 'Swing', 'MySQL', 'JUnit'],
+  },
+  {
+    name: 'Subway Screen Plus',
+    image: '/subwayscreen.png',
+    link: 'https://github.com/jp9124/subway-screen-plus',
+    description: 'Subway train display with a live network map, ads, weather, news, and spoken stop announcements.',
+    tags: ['Java', 'Swing', 'SQLite', 'Maven'],
+  },
 ];
 
 export const experience = [];

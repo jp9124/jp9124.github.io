@@ -442,6 +442,7 @@ html[data-theme="dark"] .hero-name {
 
 .project-name::after {
   content: "->";
+  white-space: nowrap;
   font-size: 0.9rem;
   color: var(--ink-faint);
   transition: color 0.25s, translate 0.35s var(--ease-out);
