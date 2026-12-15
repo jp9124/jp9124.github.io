@@ -151,7 +151,7 @@ function HomePage() {
                 LinkedIn
               </a>
               <a
-                href="https://github.com/jungp22"
+                href="https://github.com/jp9124"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -309,7 +309,7 @@ function HomePage() {
                   LinkedIn
                 </a>
                 <a
-                  href="https://github.com/jungp22"
+                  href="https://github.com/jp9124"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
