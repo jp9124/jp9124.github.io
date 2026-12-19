@@ -2,11 +2,21 @@ import "./App.css";
 import { useEffect, useState } from "react";
 import Snowfall from "./Snowfall";
 import {
+  projectCategories,
   projects,
   experience,
   volunteeringExperience,
   education,
 } from "./data";
+
+const EMAIL = "jungpark.2002@gmail.com";
+const RESUME_URL = "/Jung_Park_Resume.pdf";
+const BUILD_DATE =
+  typeof __BUILD_DATE__ !== "undefined" ? __BUILD_DATE__ : "";
+const BUILD_YEAR =
+  typeof __BUILD_YEAR__ !== "undefined"
+    ? __BUILD_YEAR__
+    : new Date().getFullYear();
 
 const skillGroups = [
   {
@@ -130,6 +140,19 @@ function Nav({ onNavigate, theme, onToggleTheme }) {
 }
 
 function HomePage() {
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  const filteredProjects =
+    activeCategory === "All"
+      ? projects
+      : projects.filter(({ categories }) => categories.includes(activeCategory));
+
+  const getCategoryCount = (category) =>
+    category === "All"
+      ? projects.length
+      : projects.filter(({ categories }) => categories.includes(category))
+          .length;
+
   return (
     <>
       <main>
@@ -139,11 +162,11 @@ function HomePage() {
             <p className="hero-greeting">Hi, I'm</p>
             <h1 className="hero-name">Jung Park.</h1>
             <p className="hero-sub">
-              Software Engineering Graduate at <br />
+              Software Engineering Graduate from <br />
               the University of Calgary
             </p>
             <div className="hero-links">
-              <a href="mailto:junghwan.park@ucalgary.ca">Email</a>
+              <a href={`mailto:${EMAIL}`}>Email</a>
               <a
                 href="https://linkedin.com/in/junghwanp"
                 target="_blank"
@@ -158,6 +181,13 @@ function HomePage() {
               >
                 GitHub
               </a>
+              <a
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Resume
+              </a>
             </div>
           </div>
           <img src="/image.png" alt="Jung Park" className="hero-photo" />
@@ -168,11 +198,11 @@ function HomePage() {
           <div className="container">
             <p className="section-label">About</p>
             <p className="about-intro">
-              I'm a recent alumni from the University of Calgary majoring in
+              I'm a recent graduate from the University of Calgary majoring in
               Software Engineering, where I graduated June of 2026 with
               Distinction. Currently, I am invested in machine learning,
               developing full-stack applications, and most recently I have been
-              getting into learning rust.
+              getting into learning Rust.
             </p>
             <p className="about-intro about-interests">
               Outside of working, I enjoy listening to music, watching movies,
@@ -215,8 +245,31 @@ function HomePage() {
         <section id="projects" className="section section-alt">
           <div className="container">
             <p className="section-label">Projects</p>
+            <div
+              className="project-filters"
+              role="group"
+              aria-label="Filter projects by category"
+            >
+              {projectCategories.map((category) => {
+                const isActive = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    className={`project-filter${isActive ? " is-active" : ""}`}
+                    aria-pressed={isActive}
+                    onClick={() => setActiveCategory(category)}
+                  >
+                    <span>{category}</span>
+                    <span className="project-filter-count">
+                      ({getCategoryCount(category)})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
             <div className="projects-grid">
-              {projects.map(({ name, image, imagePosition, link, description, tags }) => (
+              {filteredProjects.map(({ name, image, imagePosition, link, description, tags }) => (
                 <a
                   key={name}
                   href={link}
@@ -308,9 +361,9 @@ function HomePage() {
         <footer className="footer">
           <div className="container">
             <div className="footer-content">
-              <p>© 2026 Jung Park</p>
+              <p>© {BUILD_YEAR} Jung Park</p>
               <div className="footer-links">
-                <a href="mailto:junghwan.park@ucalgary.ca">Email</a>
+                <a href={`mailto:${EMAIL}`}>Email</a>
                 <a
                   href="https://linkedin.com/in/junghwanp"
                   target="_blank"
@@ -325,7 +378,14 @@ function HomePage() {
                 >
                   GitHub
                 </a>
-                <span>Last updated July 13, 2026</span>
+                <a
+                  href={RESUME_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Resume
+                </a>
+                {BUILD_DATE && <span>Last updated {BUILD_DATE}</span>}
               </div>
             </div>
           </div>

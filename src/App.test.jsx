@@ -41,3 +41,41 @@ test('renders the decorative snowfall overlay', () => {
   expect(canvas).toBeInTheDocument();
   expect(canvas).toHaveAttribute('aria-hidden', 'true');
 });
+
+test('renders updated contact email and resume links', () => {
+  render(<App />);
+  const emailLinks = screen.getAllByRole('link', { name: 'Email' });
+  expect(emailLinks.length).toBeGreaterThanOrEqual(2);
+  emailLinks.forEach((link) => {
+    expect(link).toHaveAttribute('href', 'mailto:jungpark.2002@gmail.com');
+  });
+
+  const resumeLinks = screen.getAllByRole('link', { name: 'Resume' });
+  expect(resumeLinks.length).toBeGreaterThanOrEqual(2);
+  resumeLinks.forEach((link) => {
+    expect(link).toHaveAttribute('href', '/Jung_Park_Resume.pdf');
+  });
+});
+
+test('filters projects by category', () => {
+  render(<App />);
+
+  const allButton = screen.getByRole('button', { name: /all/i });
+  const javaButton = screen.getByRole('button', { name: /java/i });
+  expect(allButton).toHaveAttribute('aria-pressed', 'true');
+  expect(javaButton).toHaveAttribute('aria-pressed', 'false');
+
+  fireEvent.click(javaButton);
+  expect(javaButton).toHaveAttribute('aria-pressed', 'true');
+  expect(allButton).toHaveAttribute('aria-pressed', 'false');
+  expect(
+    screen.getByRole('heading', { name: 'Animal Rescue Scheduler' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'Subway Screen Plus' }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Pong' })).not.toBeInTheDocument();
+
+  fireEvent.click(allButton);
+  expect(screen.getByRole('heading', { name: 'Pong' })).toBeInTheDocument();
+});
