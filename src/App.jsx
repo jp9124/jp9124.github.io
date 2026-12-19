@@ -216,7 +216,7 @@ function HomePage() {
           <div className="container">
             <p className="section-label">Projects</p>
             <div className="projects-grid">
-              {projects.map(({ name, image, link, description, tags }) => (
+              {projects.map(({ name, image, imagePosition, link, description, tags }) => (
                 <a
                   key={name}
                   href={link}
@@ -225,7 +225,16 @@ function HomePage() {
                   className="project-card"
                 >
                   <div className="project-img-wrap">
-                    <img src={image} alt={name} className="project-img" />
+                    <img
+                      src={image}
+                      alt={name}
+                      className="project-img"
+                      style={
+                        imagePosition
+                          ? { objectPosition: imagePosition }
+                          : undefined
+                      }
+                    />
                   </div>
                   <div className="project-info">
                     <h3 className="project-name">{name}</h3>

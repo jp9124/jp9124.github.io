@@ -44,6 +44,7 @@ export const projects = [
   {
     name: 'Animal Rescue Scheduler',
     image: '/animalrescue.png',
+    imagePosition: 'top',
     link: 'https://github.com/jp9124/animal-rescue-scheduler',
     description: 'Desktop app that builds daily volunteer schedules for a wildlife rescue.',
     tags: ['Java', 'Swing', 'MySQL', 'JUnit'],
