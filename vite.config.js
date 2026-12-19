@@ -15,7 +15,7 @@ export default defineConfig({
     __BUILD_YEAR__: JSON.stringify(now.getFullYear()),
   },
   server: { port: 3000, open: true },
-  // `npm run deploy` publishes this folder to GitHub Pages.
+  // Uploaded as the GitHub Pages artifact by `.github/workflows/deploy.yml`.
   build: { outDir: "build" },
   test: {
     environment: "jsdom",
