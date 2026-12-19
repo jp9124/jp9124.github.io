@@ -4,6 +4,7 @@ import { projects } from './data';
 
 beforeEach(() => {
   window.scrollTo = vi.fn();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
   window.history.pushState({}, '', '/');
@@ -32,4 +33,11 @@ test('saves the theme only when the toggle is used', () => {
   fireEvent.click(screen.getByRole('button', { name: /switch to dark/i }));
   expect(document.documentElement.dataset.theme).toBe('dark');
   expect(window.localStorage.getItem('theme-choice')).toBe('dark');
+});
+
+test('renders the decorative snowfall overlay', () => {
+  const { container } = render(<App />);
+  const canvas = container.querySelector('canvas.snowfall-canvas');
+  expect(canvas).toBeInTheDocument();
+  expect(canvas).toHaveAttribute('aria-hidden', 'true');
 });

@@ -1,5 +1,6 @@
 import "./App.css";
 import { useEffect, useState } from "react";
+import Snowfall from "./Snowfall";
 import {
   projects,
   experience,
@@ -356,6 +357,7 @@ export default function App() {
 
   return (
     <>
+      <Snowfall theme={theme} />
       <ScrollToHash location={location} />
       <Nav onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />
       <HomePage />
