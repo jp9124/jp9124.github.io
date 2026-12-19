@@ -1,5 +1,10 @@
 import { useEffect, useRef } from "react";
 
+export function isWinterSeason(date = new Date()) {
+  const month = date.getMonth();
+  return month === 11 || month === 0 || month === 1;
+}
+
 function createFlake(width, height, randomY = true) {
   const depth = Math.random();
   return {
@@ -125,16 +130,22 @@ export default function Snowfall({ theme }) {
     };
 
     const start = () => {
-      if (animationId !== null) return;
+      if (animationId !== null || document.hidden || reducedMotionQuery?.matches) {
+        return;
+      }
       lastTime = 0;
       animationId = window.requestAnimationFrame(drawFrame);
     };
 
-    const stop = () => {
+    const pause = () => {
       if (animationId !== null) {
         window.cancelAnimationFrame(animationId);
         animationId = null;
       }
+    };
+
+    const stop = () => {
+      pause();
       ctx.clearRect(0, 0, width, height);
     };
 
@@ -147,17 +158,25 @@ export default function Snowfall({ theme }) {
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pause();
+      } else {
+        start();
+      }
+    };
+
     syncSize();
-    if (!reducedMotionQuery?.matches) {
-      start();
-    }
+    start();
 
     window.addEventListener("resize", syncSize);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     reducedMotionQuery?.addEventListener?.("change", handleMotionChange);
 
     return () => {
       stop();
       window.removeEventListener("resize", syncSize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       reducedMotionQuery?.removeEventListener?.("change", handleMotionChange);
     };
   }, []);

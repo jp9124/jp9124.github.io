@@ -10,7 +10,7 @@ export const projectCategories = [
 export const projects = [
   {
     name: 'Wordle',
-    image: '/wordle.png',
+    image: '/wordle.webp',
     link: 'https://jungp22-wordle.netlify.app/',
     description: 'Recreation of the famous online game.',
     tags: ['HTML', 'CSS', 'JavaScript'],
@@ -18,7 +18,7 @@ export const projects = [
   },
   {
     name: 'FarmLink',
-    image: '/farmlink.png',
+    image: '/farmlink.webp',
     link: 'https://github.com/Lmah0/FarmLink',
     description: 'Mock e-commerce website built with a team of 6.',
     tags: ['React', 'PostgreSQL', 'Flask'],
@@ -26,7 +26,7 @@ export const projects = [
   },
   {
     name: 'DoorDash ETA Model',
-    image: '/mlproject.png',
+    image: '/mlproject.webp',
     link: 'https://github.com/jp9124/doordash-eta-prediction-model/tree/main',
     description: 'Regression model to predict delivery ETAs.',
     tags: ['Python', 'scikit-learn', 'ML'],
@@ -34,7 +34,7 @@ export const projects = [
   },
   {
     name: 'Lotion++',
-    image: '/lotionpp.png',
+    image: '/lotionpp.webp',
     link: 'https://lotionplusplus.netlify.app/',
     description: 'Notes app built with React; used Terraform to provision AWS services.',
     tags: ['React', 'Terraform', 'AWS'],
@@ -42,7 +42,7 @@ export const projects = [
   },
   {
     name: 'ObituaryGPT',
-    image: '/obituarygpt.png',
+    image: '/obituarygpt.webp',
     link: 'https://obituarygpt.netlify.app/',
     description: 'Obituary generator built with React; used Cloudinary, OpenAI API, and Terraform for AWS.',
     tags: ['React', 'Cloudinary', 'OpenAI API', 'Terraform', 'AWS'],
@@ -50,7 +50,7 @@ export const projects = [
   },
   {
     name: 'Pong',
-    image: '/pong.png',
+    image: '/pong.webp',
     link: 'https://github.com/jp9124/pong',
     description: 'Recreation of the famous 1972 video game implemented with Rust.',
     tags: ['Rust', 'Macroquad'],
@@ -58,7 +58,7 @@ export const projects = [
   },
   {
     name: 'Animal Rescue Scheduler',
-    image: '/animalrescue.png',
+    image: '/animalrescue.webp',
     imagePosition: 'top',
     link: 'https://github.com/jp9124/animal-rescue-scheduler',
     description: 'Desktop app that builds daily volunteer schedules for a wildlife rescue.',
@@ -67,7 +67,7 @@ export const projects = [
   },
   {
     name: 'Subway Screen Plus',
-    image: '/subwayscreen.png',
+    image: '/subwayscreen.webp',
     link: 'https://github.com/jp9124/subway-screen-plus',
     description: 'Subway train display with a live network map, ads, weather, news, and spoken stop announcements.',
     tags: ['Java', 'Swing', 'SQLite', 'Maven'],

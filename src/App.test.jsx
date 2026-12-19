@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
+import { isWinterSeason } from './Snowfall';
 import { projects } from './data';
 
 beforeEach(() => {
@@ -35,11 +36,52 @@ test('saves the theme only when the toggle is used', () => {
   expect(window.localStorage.getItem('theme-choice')).toBe('dark');
 });
 
-test('renders the decorative snowfall overlay', () => {
+test('renders the decorative snowfall overlay and lets visitors toggle it', () => {
+  window.localStorage.setItem('snow-choice', 'on');
   const { container } = render(<App />);
   const canvas = container.querySelector('canvas.snowfall-canvas');
   expect(canvas).toBeInTheDocument();
   expect(canvas).toHaveAttribute('aria-hidden', 'true');
+
+  fireEvent.click(screen.getByRole('button', { name: /disable snowfall/i }));
+  expect(container.querySelector('canvas.snowfall-canvas')).not.toBeInTheDocument();
+  expect(window.localStorage.getItem('snow-choice')).toBe('off');
+
+  fireEvent.click(screen.getByRole('button', { name: /enable snowfall/i }));
+  expect(container.querySelector('canvas.snowfall-canvas')).toBeInTheDocument();
+  expect(window.localStorage.getItem('snow-choice')).toBe('on');
+});
+
+test('detects winter months for seasonal snowfall default', () => {
+  expect(isWinterSeason(new Date(2026, 11, 18))).toBe(true);
+  expect(isWinterSeason(new Date(2026, 0, 15))).toBe(true);
+  expect(isWinterSeason(new Date(2026, 1, 10))).toBe(true);
+  expect(isWinterSeason(new Date(2026, 6, 15))).toBe(false);
+});
+
+test('includes a skip-to-content link and scrolls when re-clicking active nav link', () => {
+  const scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = scrollIntoView;
+
+  render(<App />);
+  expect(screen.getByRole('link', { name: /skip to content/i })).toHaveAttribute(
+    'href',
+    '#main-content',
+  );
+
+  const projectsLink = screen.getByRole('link', { name: 'Projects' });
+  fireEvent.click(projectsLink);
+  fireEvent.click(projectsLink);
+  expect(scrollIntoView).toHaveBeenCalledTimes(2);
+});
+
+test('lazy-loads WebP project images', () => {
+  render(<App />);
+  projects.forEach(({ name }) => {
+    const img = screen.getByRole('img', { name });
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img.getAttribute('src')).toMatch(/\.webp$/);
+  });
 });
 
 test('renders updated contact email and resume links', () => {
@@ -60,8 +102,11 @@ test('renders updated contact email and resume links', () => {
 test('filters projects by category', () => {
   render(<App />);
 
-  const allButton = screen.getByRole('button', { name: /all/i });
-  const javaButton = screen.getByRole('button', { name: /java/i });
+  const filters = within(
+    screen.getByRole('group', { name: /filter projects/i }),
+  );
+  const allButton = filters.getByRole('button', { name: /^all/i });
+  const javaButton = filters.getByRole('button', { name: /^java/i });
   expect(allButton).toHaveAttribute('aria-pressed', 'true');
   expect(javaButton).toHaveAttribute('aria-pressed', 'false');
 

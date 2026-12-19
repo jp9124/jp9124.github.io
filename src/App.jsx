@@ -1,6 +1,6 @@
 import "./App.css";
 import { useEffect, useState } from "react";
-import Snowfall from "./Snowfall";
+import Snowfall, { isWinterSeason } from "./Snowfall";
 import {
   projectCategories,
   projects,
@@ -45,8 +45,9 @@ const skillGroups = [
   },
 ];
 
-// Only set when the visitor uses the toggle; otherwise the theme follows the system.
+// Only set when the visitor uses the toggles; otherwise follow system / season.
 const THEME_KEY = "theme-choice";
+const SNOW_KEY = "snow-choice";
 
 const navLinks = [
   { href: "/#about", label: "About" },
@@ -55,61 +56,44 @@ const navLinks = [
   { href: "/#experience", label: "Experience" },
 ];
 
-function getCurrentLocation() {
-  return {
-    pathname: window.location.pathname,
-    hash: window.location.hash,
-  };
+function getInitialSnowEnabled() {
+  try {
+    const saved = window.localStorage.getItem(SNOW_KEY);
+    if (saved === "on") return true;
+    if (saved === "off") return false;
+  } catch (e) {}
+  return isWinterSeason();
 }
 
-function useAppLocation() {
-  const [location, setLocation] = useState(getCurrentLocation);
-
-  useEffect(() => {
-    const updateLocation = () => setLocation(getCurrentLocation());
-
-    window.addEventListener("popstate", updateLocation);
-    window.addEventListener("hashchange", updateLocation);
-
-    return () => {
-      window.removeEventListener("popstate", updateLocation);
-      window.removeEventListener("hashchange", updateLocation);
-    };
-  }, []);
-
-  const navigate = (href) => {
-    window.history.pushState({}, "", href);
-    setLocation(getCurrentLocation());
-  };
-
-  return [location, navigate];
+function getScrollBehavior() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    ? "auto"
+    : "smooth";
 }
 
-function ScrollToHash({ location }) {
-  useEffect(() => {
-    if (!location.hash || location.hash.startsWith("#/")) {
-      window.scrollTo({ top: 0, behavior: "auto" });
-      return;
-    }
+function scrollToHash(hash, behavior = getScrollBehavior()) {
+  if (!hash) {
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
 
-    window.setTimeout(() => {
-      document
-        .querySelector(location.hash)
-        ?.scrollIntoView({ behavior: "smooth" });
-    }, 0);
-  }, [location.hash, location.pathname]);
-
-  return null;
+  document.querySelector(hash)?.scrollIntoView({ behavior });
 }
 
-function Nav({ onNavigate, theme, onToggleTheme }) {
+function Nav({
+  onNavigate,
+  theme,
+  onToggleTheme,
+  snowEnabled,
+  onToggleSnow,
+}) {
   const handleNavigate = (event, href) => {
     event.preventDefault();
     onNavigate(href);
   };
 
   return (
-    <nav className="nav">
+    <nav className="nav" aria-label="Primary">
       <a
         href="/#hero"
         className="nav-brand"
@@ -126,15 +110,27 @@ function Nav({ onNavigate, theme, onToggleTheme }) {
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className="theme-toggle"
-        onClick={onToggleTheme}
-        aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-        aria-pressed={theme === "dark"}
-      >
-        {theme === "light" ? "☾ Dark" : "☀ Light"}
-      </button>
+      <div className="nav-controls">
+        <button
+          type="button"
+          className={`snow-toggle${snowEnabled ? " is-active" : ""}`}
+          onClick={onToggleSnow}
+          aria-label={`${snowEnabled ? "Disable" : "Enable"} snowfall`}
+          aria-pressed={snowEnabled}
+          title={snowEnabled ? "Turn off snow" : "Turn on snow"}
+        >
+          ❄<span className="toggle-label"> Snow</span>
+        </button>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={onToggleTheme}
+          aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+          aria-pressed={theme === "dark"}
+        >
+          {theme === "light" ? "☾ Dark" : "☀ Light"}
+        </button>
+      </div>
     </nav>
   );
 }
@@ -155,7 +151,7 @@ function HomePage() {
 
   return (
     <>
-      <main>
+      <main id="main-content">
         {/* ── Hero ── */}
         <section id="hero" className="hero">
           <div className="hero-content">
@@ -190,7 +186,12 @@ function HomePage() {
               </a>
             </div>
           </div>
-          <img src="/image.png" alt="Jung Park" className="hero-photo" />
+          <img
+            src="/image.png"
+            alt="Jung Park"
+            className="hero-photo"
+            decoding="async"
+          />
         </section>
 
         {/* ── About ── */}
@@ -282,6 +283,8 @@ function HomePage() {
                       src={image}
                       alt={name}
                       className="project-img"
+                      loading="lazy"
+                      decoding="async"
                       style={
                         imagePosition
                           ? { objectPosition: imagePosition }
@@ -396,15 +399,30 @@ function HomePage() {
 }
 
 export default function App() {
-  const [location, navigate] = useAppLocation();
-  // public/index.html sets the initial theme before the first paint.
+  // index.html sets the initial theme before the first paint.
   const [theme, setTheme] = useState(
     () => document.documentElement.dataset.theme || "light",
   );
+  const [snowEnabled, setSnowEnabled] = useState(getInitialSnowEnabled);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    const syncScroll = () => scrollToHash(window.location.hash);
+
+    if (window.location.hash) {
+      window.setTimeout(() => scrollToHash(window.location.hash), 0);
+    }
+
+    window.addEventListener("popstate", syncScroll);
+    window.addEventListener("hashchange", syncScroll);
+    return () => {
+      window.removeEventListener("popstate", syncScroll);
+      window.removeEventListener("hashchange", syncScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -418,17 +436,44 @@ export default function App() {
     return () => systemDark?.removeEventListener("change", followSystem);
   }, []);
 
+  const navigate = (href) => {
+    const hashIndex = href.indexOf("#");
+    const hash = hashIndex >= 0 ? href.slice(hashIndex) : "";
+    if (`${window.location.pathname}${window.location.hash}` !== href) {
+      window.history.pushState({}, "", href);
+    }
+    scrollToHash(hash);
+  };
+
   const toggleTheme = () => {
     const nextTheme = theme === "light" ? "dark" : "light";
     window.localStorage.setItem(THEME_KEY, nextTheme);
     setTheme(nextTheme);
   };
 
+  const toggleSnow = () => {
+    setSnowEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SNOW_KEY, next ? "on" : "off");
+      } catch (e) {}
+      return next;
+    });
+  };
+
   return (
     <>
-      <Snowfall theme={theme} />
-      <ScrollToHash location={location} />
-      <Nav onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      {snowEnabled && <Snowfall theme={theme} />}
+      <Nav
+        onNavigate={navigate}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        snowEnabled={snowEnabled}
+        onToggleSnow={toggleSnow}
+      />
       <HomePage />
     </>
   );
