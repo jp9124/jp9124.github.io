@@ -1,6 +1,8 @@
 import "./App.css";
 import { useEffect, useState } from "react";
 import Snowfall, { isWinterSeason } from "./Snowfall";
+import SubwayScreenDemo from "./demos/subway-screen/SubwayScreenDemo";
+import AnimalRescueDemo from "./demos/animal-rescue/AnimalRescueDemo";
 import {
   projectCategories,
   projects,
@@ -8,6 +10,30 @@ import {
   volunteeringExperience,
   education,
 } from "./data";
+
+const DEMOS = {
+  "subway-screen-plus": {
+    slug: "subway-screen-plus",
+    title: "Subway Screen Plus",
+    subtitle: "Interactive web demo of the Java Swing subway display system",
+    otherSlug: "animal-rescue-scheduler",
+    otherTitle: "Animal Rescue Scheduler",
+    repo: null,
+  },
+  "animal-rescue-scheduler": {
+    slug: "animal-rescue-scheduler",
+    title: "Animal Rescue Scheduler",
+    subtitle: "Interactive web demo of the Java Swing wildlife rescue scheduler",
+    otherSlug: "subway-screen-plus",
+    otherTitle: "Subway Screen Plus",
+    repo: "https://github.com/jp9124/animal-rescue-scheduler",
+  },
+};
+
+function getDemoSlugFromHash(hash) {
+  const match = /^#\/demo\/([a-z0-9-]+)$/.exec(hash || "");
+  return match && DEMOS[match[1]] ? match[1] : null;
+}
 
 const EMAIL = "jungpark.2002@gmail.com";
 const RESUME_URL = "/Jung_Park_Resume.pdf";
@@ -135,7 +161,7 @@ function Nav({
   );
 }
 
-function HomePage() {
+function HomePage({ onOpenDemo }) {
   const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredProjects =
@@ -270,41 +296,55 @@ function HomePage() {
               })}
             </div>
             <div className="projects-grid">
-              {filteredProjects.map(({ name, image, imagePosition, link, description, tags }) => (
-                <a
-                  key={name}
-                  href={link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-card"
-                >
-                  <div className="project-img-wrap">
-                    <img
-                      src={image}
-                      alt={name}
-                      className="project-img"
-                      loading="lazy"
-                      decoding="async"
-                      style={
-                        imagePosition
-                          ? { objectPosition: imagePosition }
-                          : undefined
-                      }
-                    />
-                  </div>
-                  <div className="project-info">
-                    <h3 className="project-name">{name}</h3>
-                    <p className="project-desc">{description}</p>
-                    <div className="project-tags">
-                      {tags.map((t) => (
-                        <span key={t} className="project-tag">
-                          {t}
-                        </span>
-                      ))}
+              {filteredProjects.map(({ name, image, imagePosition, link, hasDemo, description, tags }) => {
+                const isInternalDemo = link.startsWith("#/demo/");
+                return (
+                  <a
+                    key={name}
+                    href={link}
+                    target={isInternalDemo ? undefined : "_blank"}
+                    rel={isInternalDemo ? undefined : "noopener noreferrer"}
+                    className="project-card"
+                    onClick={
+                      isInternalDemo
+                        ? (event) => {
+                            event.preventDefault();
+                            onOpenDemo(link);
+                          }
+                        : undefined
+                    }
+                  >
+                    <div className="project-img-wrap">
+                      <img
+                        src={image}
+                        alt={name}
+                        className="project-img"
+                        loading="lazy"
+                        decoding="async"
+                        style={
+                          imagePosition
+                            ? { objectPosition: imagePosition }
+                            : undefined
+                        }
+                      />
+                      {hasDemo && (
+                        <span className="project-demo-badge">live demo</span>
+                      )}
                     </div>
-                  </div>
-                </a>
-              ))}
+                    <div className="project-info">
+                      <h3 className="project-name">{name}</h3>
+                      <p className="project-desc">{description}</p>
+                      <div className="project-tags">
+                        {tags.map((t) => (
+                          <span key={t} className="project-tag">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -398,29 +438,91 @@ function HomePage() {
   );
 }
 
+function DemoPage({ slug, theme, onNavigate }) {
+  const meta = DEMOS[slug];
+  return (
+    <main id="main-content" className="demo-view">
+      <div className="demo-topbar">
+        <div className="demo-topbar-left">
+          <button
+            type="button"
+            className="demo-back-btn"
+            onClick={() => onNavigate("/#projects")}
+          >
+            &lt;- back to projects
+          </button>
+          <div className="demo-meta">
+            <h1 className="demo-title">{meta.title}</h1>
+            <p className="demo-subtitle">{meta.subtitle}</p>
+          </div>
+        </div>
+        <div className="demo-topbar-right">
+          <a
+            href={`#/demo/${meta.otherSlug}`}
+            className="demo-action-link"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate(`#/demo/${meta.otherSlug}`);
+            }}
+          >
+            [ try {meta.otherTitle.toLowerCase()} ]
+          </a>
+          {meta.repo && (
+            <a
+              href={meta.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="demo-action-link"
+            >
+              [ github ]
+            </a>
+          )}
+        </div>
+      </div>
+
+      {slug === "subway-screen-plus" ? (
+        <SubwayScreenDemo />
+      ) : (
+        <AnimalRescueDemo portfolioTheme={theme} />
+      )}
+    </main>
+  );
+}
+
 export default function App() {
   // index.html sets the initial theme before the first paint.
   const [theme, setTheme] = useState(
     () => document.documentElement.dataset.theme || "light",
   );
   const [snowEnabled, setSnowEnabled] = useState(getInitialSnowEnabled);
+  const [activeDemo, setActiveDemo] = useState(() =>
+    getDemoSlugFromHash(window.location.hash),
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   useEffect(() => {
-    const syncScroll = () => scrollToHash(window.location.hash);
+    const syncRoute = () => {
+      const nextDemo = getDemoSlugFromHash(window.location.hash);
+      setActiveDemo(nextDemo);
+      if (nextDemo) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } else {
+        scrollToHash(window.location.hash);
+      }
+    };
 
-    if (window.location.hash) {
+    if (!getDemoSlugFromHash(window.location.hash) && window.location.hash) {
       window.setTimeout(() => scrollToHash(window.location.hash), 0);
     }
 
-    window.addEventListener("popstate", syncScroll);
-    window.addEventListener("hashchange", syncScroll);
+    window.addEventListener("popstate", syncRoute);
+    window.addEventListener("hashchange", syncRoute);
     return () => {
-      window.removeEventListener("popstate", syncScroll);
-      window.removeEventListener("hashchange", syncScroll);
+      window.removeEventListener("popstate", syncRoute);
+      window.removeEventListener("hashchange", syncRoute);
     };
   }, []);
 
@@ -437,12 +539,28 @@ export default function App() {
   }, []);
 
   const navigate = (href) => {
+    const demoSlug = getDemoSlugFromHash(href);
+    if (demoSlug) {
+      if (window.location.hash !== href) {
+        window.history.pushState({}, "", `/${href}`);
+      }
+      setActiveDemo(demoSlug);
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
     const hashIndex = href.indexOf("#");
     const hash = hashIndex >= 0 ? href.slice(hashIndex) : "";
+    const wasInDemo = activeDemo !== null;
     if (`${window.location.pathname}${window.location.hash}` !== href) {
       window.history.pushState({}, "", href);
     }
-    scrollToHash(hash);
+    setActiveDemo(null);
+    if (wasInDemo) {
+      window.setTimeout(() => scrollToHash(hash), 0);
+    } else {
+      scrollToHash(hash);
+    }
   };
 
   const toggleTheme = () => {
@@ -474,7 +592,11 @@ export default function App() {
         snowEnabled={snowEnabled}
         onToggleSnow={toggleSnow}
       />
-      <HomePage />
+      {activeDemo ? (
+        <DemoPage slug={activeDemo} theme={theme} onNavigate={navigate} />
+      ) : (
+        <HomePage onOpenDemo={navigate} />
+      )}
     </>
   );
 }

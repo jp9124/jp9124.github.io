@@ -124,3 +124,37 @@ test('filters projects by category', () => {
   fireEvent.click(allButton);
   expect(screen.getByRole('heading', { name: 'Pong' })).toBeInTheDocument();
 });
+
+test('opens the interactive Subway Screen Plus demo from the project card', () => {
+  render(<App />);
+  fireEvent.click(
+    screen.getByRole('heading', { name: 'Subway Screen Plus' }).closest('a'),
+  );
+  expect(
+    screen.getByLabelText(/subway screen plus live display/i),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Network map')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /back to projects/i })).toBeInTheDocument();
+});
+
+test('opens the interactive Animal Rescue Scheduler demo and resolves a simulated conflict', () => {
+  render(<App />);
+  fireEvent.click(
+    screen.getByRole('heading', { name: 'Animal Rescue Scheduler' }).closest('a'),
+  );
+  expect(
+    screen.getByRole('heading', { name: 'Daily Volunteer Schedule' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/work scheduled/i)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: /simulate conflict/i }));
+  expect(
+    screen.getByRole('heading', { name: /schedule could not be completed/i }),
+  ).toBeInTheDocument();
+  const applyButtons = screen.getAllByRole('button', {
+    name: /apply fix & regenerate/i,
+  });
+  expect(applyButtons.length).toBeGreaterThan(0);
+  fireEvent.click(applyButtons[0]);
+  expect(screen.getByText(/work scheduled/i)).toBeInTheDocument();
+});
